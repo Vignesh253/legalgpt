@@ -1,0 +1,19 @@
+# Secrets
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Data & large model caches
+data/
+*.pdf
+.cache/
+*.index
+
+# OS/editor
+.DS_Store
+.idea/
+.vscode/
