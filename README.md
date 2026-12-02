@@ -1,5 +1,7 @@
 # LegalGPT — Safe Multilingual RAG for Indian Law
 
+[![Python CI](https://github.com/Vignesh253/legalgpt/actions/workflows/ci.yml/badge.svg)](https://github.com/Vignesh253/legalgpt/actions/workflows/ci.yml)
+
 A retrieval-augmented generation (RAG) system that answers questions about
 Indian legal documents (IPC, Constitution, Motor Vehicles Act, etc.) in
 **English, Hindi, and Tamil**, with a safety layer that guards against
@@ -13,43 +15,29 @@ hallucinated citations and false-premise questions.
 The system runs in two phases:
 
 ### Phase 1 — Knowledge Retrieval
-```
-PDF documents
-    │
-    ▼
-PDF Document Ingestion  (pdfplumber text extraction)
-    │
-    ▼
-Smart Document Chunking  (section/article-aware splitting)
-    │
-    ▼
-Embedding Generation  (intfloat/multilingual-e5-large)
-    │
-    ▼
-Vector Database  (FAISS — HNSW or IVF depending on corpus size)
-    │                              ▲
-    │                              │
-    └──────────► Hybrid Retrieval (Reciprocal Rank Fusion)
-                       ▲
-                       │
-              Keyword Retrieval (BM25)
+
+```mermaid
+flowchart TD
+    PDF["Legal PDFs\n(IPC, Constitution, MVA)"] --> ING["PDF Ingestion\n(pdfplumber)"]
+    ING --> CHK["Section-Aware Chunking"]
+    CHK --> EMB["Embeddings\n(intfloat/multilingual-e5-large)"]
+    EMB --> FAISS["FAISS Vector Index\n(HNSW / IVF)"]
+    CHK --> BM25["BM25 Keyword Index"]
+    FAISS --> RRF["Hybrid Retrieval\n(Reciprocal Rank Fusion)"]
+    BM25 --> RRF
 ```
 
 ### Phase 2 — Safe Answer Generation
-```
-User Query (EN/HI/TA)
-   → Language Detection & Translation
-   → Planner Agent (intent / act / section / needs_numbers)
-   → Hybrid Retrieval
-   → Cross-Encoder Reranking (BAAI/bge-reranker-v2-m3)
-   → Context Builder
-   → LLM Generation (configurable, e.g. gpt-oss-120b via Groq)
-   → Safety Layer:
-       - False-Premise Guardrail
-       - Self-Reflection Module
-       - Faithfulness Judge
-       - Numerical / Citation Verification
-   → Final Answer + Sources
+
+```mermaid
+flowchart LR
+    Q["User Query\n(EN / HI / TA)"] --> LANG["Language Detection\n& Translation"]
+    LANG --> PLAN["Planner Agent\n(Intent / Act / Section)"]
+    PLAN --> HYB["Hybrid Retrieval"]
+    HYB --> RERANK["Cross-Encoder Reranker\n(BAAI/bge-reranker-v2-m3)"]
+    RERANK --> LLM["LLM Generation\n(Groq)"]
+    LLM --> SAFE["Safety Layer:\nFalse-Premise · Self-Reflection\nFaithfulness Judge · Citation Check"]
+    SAFE --> ANS["Verified Answer + Sources"]
 ```
 
 See [`docs/architecture.png`](docs/architecture.png) for the full visual diagram.
